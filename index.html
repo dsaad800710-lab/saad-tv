@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SAAD TV">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>SAAD TV</title>
+<style>
+  :root { --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --tx:#fff; --mut:#8e8e93; --blue:#0a84ff; --red:#ff453a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--tx); font:16px -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Segoe UI",sans-serif; -webkit-user-select:none; user-select:none; }
+  body { min-height:100vh; padding:env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 18px); display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:14px 2px 10px; }
+  .logo { font-weight:800; font-size:24px; letter-spacing:-.5px; }
+  .logo span { font-weight:500; color:var(--mut); margin-left:4px; }
+  #status { font-size:13px; color:var(--mut); display:flex; align-items:center; gap:6px; }
+  #status i { width:8px; height:8px; border-radius:50%; background:#30d158; display:inline-block; }
+  .seg { display:flex; background:var(--card); border-radius:10px; padding:3px; margin:6px 0 18px; }
+  .seg button { flex:1; border:0; background:none; color:var(--tx); font:600 14px inherit; padding:8px; border-radius:8px; font-family:inherit; }
+  .seg button.on { background:#636366; }
+  .view { display:none; flex:1; flex-direction:column; }
+  .view.on { display:flex; }
+  .row { display:flex; gap:12px; justify-content:space-between; margin-bottom:14px; }
+  .btn { flex:1; height:58px; border:0; border-radius:16px; background:var(--card); color:var(--tx); font:600 15px inherit; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:6px; transition:transform .08s, background .15s; }
+  .btn:active, .btn.hit { transform:scale(.94); background:var(--card2); }
+  .btn.round { flex:0 0 58px; border-radius:50%; }
+  .btn.power { color:var(--red); }
+  .pad { position:relative; width:min(78vw,300px); aspect-ratio:1; margin:10px auto 22px; border-radius:50%; background:radial-gradient(circle at 50% 35%,#2c2c2e,#1c1c1e 70%); box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.6); touch-action:none; }
+  .pad button { position:absolute; border:0; background:none; color:#aeaeb2; font-size:22px; width:33%; height:33%; }
+  .pad .u { top:0; left:33.5%; } .pad .d { bottom:0; left:33.5%; } .pad .l { left:0; top:33.5%; } .pad .r { right:0; top:33.5%; }
+  .pad .ok { top:33.5%; left:33.5%; border-radius:50%; background:#3a3a3c; color:#fff; font:700 17px inherit; font-family:inherit; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .pad button:active, .pad button.hit { color:#fff; }
+  .pad .ok:active, .pad .ok.hit { background:#48484a; transform:scale(.96); }
+  .vol { display:flex; flex-direction:column; gap:12px; }
+  h3 { font-size:13px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:.4px; margin:8px 4px 10px; }
+  .apps { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .app { height:62px; border:0; border-radius:14px; font:800 15px inherit; font-family:inherit; color:#fff; transition:transform .08s; }
+  .app:active { transform:scale(.94); }
+  .app img { max-height:46%; display:block; margin:auto; pointer-events:none; }
+  textarea, input { width:100%; border:0; border-radius:14px; background:var(--card); color:var(--tx); font:17px inherit; font-family:inherit; padding:14px 16px; outline:none; -webkit-user-select:text; user-select:text; }
+  textarea { height:150px; resize:none; margin-bottom:12px; }
+  input { margin-bottom:12px; }
+  .send { height:54px; border:0; border-radius:14px; background:var(--blue); color:#fff; font:600 17px inherit; font-family:inherit; }
+  .send:disabled { opacity:.4; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 16px; }
+  .chip { border:0; border-radius:18px; background:var(--card); color:var(--tx); padding:9px 14px; font:15px inherit; font-family:inherit; }
+  #toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 24px); transform:translate(-50%,120px); background:rgba(44,44,46,.95); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); padding:12px 20px; border-radius:22px; font-size:15px; transition:transform .35s cubic-bezier(.2,.9,.3,1.2); }
+  #toast.on { transform:translate(-50%,0); }
+  .note { color:var(--mut); font-size:13px; text-align:center; margin-top:auto; padding-top:18px; line-height:1.4; }
+  .pick { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; height:150px; border-radius:18px; background:linear-gradient(135deg,#0a84ff,#5e5ce6); color:#fff; font:600 19px inherit; font-family:inherit; margin-bottom:14px; }
+  .pick:active { transform:scale(.97); }
+  .pickIcon { font-size:40px; line-height:1; font-weight:300; }
+  .pick small { font-weight:500; font-size:13px; opacity:.85; }
+  #queue { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+  .q { display:flex; align-items:center; gap:12px; background:var(--card); border-radius:12px; padding:8px; font-size:15px; }
+  .q img { width:44px; height:44px; object-fit:cover; border-radius:8px; }
+  .q span { flex:1; color:var(--mut); }
+  #sent { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .sp { position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; background:var(--card); }
+  .sp img { width:100%; height:100%; object-fit:cover; display:block; }
+  .sp .x { position:absolute; top:6px; right:6px; width:28px; height:28px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:15px; }
+  .sp .ok { position:absolute; left:6px; bottom:6px; font-size:12px; background:rgba(0,0,0,.6); padding:3px 8px; border-radius:10px; }
+  #nokey { display:none; text-align:center; margin-top:30vh; color:var(--mut); line-height:1.5; }
+  /* Control: todo cabe en una pantalla sin deslizar */
+  body { min-height:100dvh; padding-bottom:calc(env(safe-area-inset-bottom) + 10px); }
+  header { padding:10px 2px 6px; }
+  .seg { margin:4px 0 12px; }
+  #v-ctl .row { margin-bottom:10px; gap:10px; }
+  #v-ctl .btn { height:50px; }
+  #v-ctl .btn.round { flex:0 0 50px; }
+  .pad { width:min(74vw, calc(100dvh - 455px), 300px); min-width:190px; margin:4px auto 12px; }
+  .row.five .btn { flex-direction:column; gap:1px; height:54px; border-radius:14px; }
+  .row.five b { font-size:20px; line-height:1; font-weight:600; }
+  .row.five small { font-size:11px; color:var(--mut); font-weight:600; }
+  #v-ctl h3 { margin:4px 4px 8px; font-size:12px; }
+  .apps.six { grid-template-columns:repeat(6,1fr); gap:7px; margin-bottom:10px; }
+  .apps.six .app { height:44px; border-radius:11px; font-size:9px; padding:0; }
+  .apps.six .app img { max-height:60%; }
+  /* v3: volumen grande a la derecha del círculo, Dormir y Números */
+  .padRow { display:flex; align-items:center; gap:14px; margin:2px 0 12px; }
+  .padRow .pad { margin:0; width:min(64vw, calc(100dvh - 450px), 290px); flex:none; }
+  .volCol { flex:1; display:flex; flex-direction:column; gap:8px; align-self:stretch; justify-content:center; }
+  .vb { flex:1; max-height:96px; min-height:58px; border:0; border-radius:22px; background:var(--card); color:#fff; font-family:inherit; font-size:44px; font-weight:300; line-height:1; display:flex; align-items:center; justify-content:center; transition:transform .08s, background .15s; }
+  .vb.mute { flex:0 0 52px; min-height:52px; font-size:20px; color:#aeaeb2; }
+  .vb:active, .vb.hit { transform:scale(.95); background:var(--card2); }
+  .row.five .btn { flex:1; }
+  #main { flex:1; display:flex; flex-direction:column; }
+  @media (min-width:600px) { body { max-width:500px; margin:0 auto; width:100%; box-sizing:border-box; } }
+  #tpWrap { flex:1; display:flex; flex-direction:column; min-height:0; margin-top:10px; position:relative; }
+  #tp { flex:1; min-height:0; border-radius:22px; background:#1c1c1e; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; touch-action:none; position:relative; overflow:hidden; transition:background .2s, opacity .2s; }
+  #tp .tpMsg { color:#636366; font-size:13px; text-align:center; line-height:1.5; pointer-events:none; padding:0 20px; }
+  #tp.off { background:#111113; }
+  #tp.off .tpMsg { color:#48484a; }
+  #tp .dotT { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:rgba(255,255,255,.14); pointer-events:none; transition:opacity .25s; }
+  #tpToggle { position:absolute; right:8px; top:8px; height:30px; padding:0 12px; border:0; border-radius:15px; background:#2c2c2e; color:#aeaeb2; font:600 12px inherit; font-family:inherit; z-index:2; }
+  #tpToggle.on { background:#0a84ff; color:#fff; }
+  #tpWrap.tiny { display:none; }
+  .amb4 .btn { flex-direction:column; gap:2px; font-size:13px; height:58px; }
+  .sleepB { flex:0 0 auto !important; padding:0 12px; color:#c9c2ff; }
+  #gameOpen { color:#9be7ff; }
+  .shGrid.g3 { grid-template-columns:1fr 1fr 1fr; }
+  .shGrid.g3 button { height:88px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:17px; }
+  .shGrid.g3 button span { font-size:30px; line-height:1; }
+  .shNote { color:#8e8e93; font-size:13px; text-align:center; margin:12px 0 4px; line-height:1.5; }
+  .app.hbo { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:.95; }
+  .app.hbo b { font:900 12px inherit; font-family:inherit; letter-spacing:.5px; }
+  .app.hbo i { font:800 13px inherit; font-family:inherit; font-style:normal; letter-spacing:-.3px; }
+  .sleepB .moon { font-size:20px; }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity .25s; z-index:20; }
+  .sheet.on { opacity:1; pointer-events:auto; }
+  .sheetBox { width:100%; background:#1c1c1e; border-radius:24px 24px 0 0; padding:20px 18px calc(env(safe-area-inset-bottom) + 18px); transform:translateY(40px); transition:transform .3s cubic-bezier(.2,.9,.3,1.1); }
+  .sheet.on .sheetBox { transform:none; }
+  .shT { font-weight:700; font-size:18px; text-align:center; margin-bottom:16px; }
+  .shGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .shGrid button, .numGrid button { height:64px; border:0; border-radius:16px; background:#2c2c2e; color:#fff; font:600 22px inherit; font-family:inherit; }
+  .shGrid button:active, .numGrid button:active, .shGrid button.hit, .numGrid button.hit { background:#48484a; }
+  .numGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .numGrid button { font-size:28px; }
+  .shCancel, .shClose { width:100%; height:50px; margin-top:10px; border:0; border-radius:14px; background:none; color:#0a84ff; font:600 17px inherit; font-family:inherit; }
+  .shCancel { color:#ff453a; background:#2c2c2e; }
+
+  /* v4: pestaña Avanzado (horarios, protector, código) */
+  .seg button { padding:8px 2px; }
+  #v-adv h3 { margin:6px 4px 10px; }
+  .prog { display:flex; align-items:center; gap:12px; background:var(--card); border-radius:14px; padding:12px 14px; margin-bottom:8px; }
+  .prog .t { font-size:24px; font-weight:600; min-width:74px; }
+  .prog .d { flex:1; font-size:14px; color:#aeaeb2; line-height:1.35; }
+  .prog .d b { color:#fff; font-weight:600; }
+  .sw { width:50px; height:30px; border-radius:15px; background:#48484a; position:relative; flex:none; border:0; padding:0; transition:background .2s; }
+  .sw::after { content:""; position:absolute; left:2px; top:2px; width:26px; height:26px; border-radius:50%; background:#fff; transition:left .2s; }
+  .sw.on { background:#30d158; } .sw.on::after { left:22px; }
+  .item { display:flex; align-items:center; gap:12px; background:var(--card); border-radius:14px; padding:14px; margin-bottom:8px; font-size:16px; width:100%; border:0; color:#fff; font-family:inherit; text-align:left; }
+  .item .ic { font-size:22px; width:30px; text-align:center; } .item .tx { flex:1; } .item .tx small { display:block; color:var(--mut); font-size:13px; margin-top:2px; } .item .ch { color:#636366; font-size:20px; }
+  .empty { color:var(--mut); font-size:14px; text-align:center; padding:14px; background:var(--card); border-radius:14px; margin-bottom:8px; }
+  .sheetBox.tall { max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .lbl { font-size:13px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:.4px; margin:16px 4px 8px; }
+  .timeIn { color-scheme:dark; width:100%; font-size:48px; font-weight:300; text-align:center; background:#2c2c2e; border-radius:16px; padding:6px 0; margin:0; color:#fff; border:0; font-family:inherit; }
+  .days { display:flex; gap:6px; } .days button { flex:1; height:40px; border-radius:20px; background:#2c2c2e; border:0; color:var(--mut); font:600 15px inherit; font-family:inherit; }
+  .days button.on { background:var(--blue); color:#fff; }
+  .pickApps { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .pickApps .app { height:46px; border-radius:11px; font-size:11px; padding:0; box-shadow:none; }
+  .pickApps .app img { max-height:55%; }
+  .pickApps .app.sel { outline:3px solid #fff; outline-offset:-1px; }
+  .pickApps .app.txt { background:#2c2c2e; color:#c7c7cc; font:700 11px inherit; font-family:inherit; line-height:1.15; }
+  .pickApps .app.saad { background:linear-gradient(135deg,#ff9f0a,#ff375f); color:#fff; font:800 12px inherit; font-family:inherit; }
+  .opts { display:flex; flex-wrap:wrap; gap:7px; } .opts button { padding:9px 13px; border-radius:16px; background:#2c2c2e; border:0; color:#fff; font:15px inherit; font-family:inherit; }
+  .opts button.on { background:var(--blue); }
+  .hintBox { color:var(--mut); font-size:13px; line-height:1.45; background:#2c2c2e; border-radius:12px; padding:12px 14px; }
+  .vrow { display:flex; align-items:center; gap:10px; font-size:15px; } .vrow input[type=range] { flex:1; margin:0; padding:0; background:none; accent-color:#0a84ff; }
+  .vrow label { display:flex; align-items:center; gap:6px; color:var(--mut); font-size:13px; white-space:nowrap; }
+  .vrow input[type=checkbox] { width:auto; margin:0; }
+  #schUrl { margin:0; font-size:15px; padding:12px 14px; background:#2c2c2e; }
+  .rowBtns { display:flex; gap:10px; margin-top:16px; } .rowBtns button { flex:1; height:50px; border:0; border-radius:14px; font:600 16px inherit; font-family:inherit; }
+  .bSave { background:var(--blue); color:#fff; } .bTry { background:#2c2c2e; color:#fff; } .bDel { background:#2c2c2e; color:var(--red); }
+  .codeBtn { display:block; text-align:center; text-decoration:none; height:50px; line-height:50px; border-radius:14px; background:var(--blue); color:#fff; font-weight:600; margin-top:12px; }
+
+  /* v5: CONNECT (estado, pantalla en vivo, proof of play) */
+  .seg button { font-size:13px; }
+  .seg button[data-v=con] { letter-spacing:.3px; }
+  #v-con h3 { margin:14px 4px 8px; display:flex; justify-content:space-between; align-items:center; }
+  #v-con h3 a, #v-con h3 button { color:var(--blue); text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; background:none; border:0; padding:0; font-family:inherit; text-decoration:none; }
+  .cnDevs { display:flex; gap:6px; margin:0 0 10px; overflow-x:auto; } .cnDevs button { padding:7px 12px; border-radius:15px; background:#2c2c2e; border:0; color:#fff; font:600 13px inherit; font-family:inherit; white-space:nowrap; }
+  .cnDevs button.on { background:var(--blue); }
+  .cnCard { background:var(--card); border-radius:16px; padding:14px; }
+  .cnTop { display:flex; align-items:center; gap:10px; }
+  .cnDot { width:12px; height:12px; border-radius:50%; background:#636366; flex:none; box-shadow:0 0 0 4px rgba(99,99,102,.25); }
+  .cnDot.on { background:#30d158; box-shadow:0 0 0 4px rgba(48,209,88,.22); }
+  .cnDot.off { background:#ff453a; box-shadow:0 0 0 4px rgba(255,69,58,.22); }
+  .cnName { font-weight:700; font-size:17px; flex:1; } .cnWhen { color:var(--mut); font-size:13px; }
+  .cnNow { margin-top:10px; font-size:15px; line-height:1.35; } .cnNow b { font-weight:600; } .cnNow small { display:block; color:var(--mut); font-size:13px; margin-top:2px; }
+  .cnStats { display:flex; gap:8px; margin-top:12px; } .cnStats div { flex:1; background:#2c2c2e; border-radius:11px; padding:8px 10px; font-size:12px; color:var(--mut); } .cnStats b { display:block; color:#fff; font-size:15px; font-weight:600; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cnScr { position:relative; aspect-ratio:16/9; background:#0b0b0c; border-radius:14px; overflow:hidden; box-shadow:inset 0 0 0 1px #2c2c2e; }
+  .cnScr img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .cnScr .msg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#aeaeb2; font-size:14px; padding:16px; line-height:1.4; }
+  .cnScr .msg b { color:#fff; font-size:18px; display:block; margin-bottom:4px; }
+  .cnScr .tag { position:absolute; left:8px; top:8px; background:rgba(0,0,0,.65); border-radius:9px; padding:3px 8px; font-size:12px; color:#fff; display:flex; align-items:center; gap:5px; }
+  .cnScr .tag.live i { width:7px; height:7px; border-radius:50%; background:#ff453a; animation:cnB 1s infinite; } @keyframes cnB { 50% { opacity:.2; } }
+  .cnBtns { display:flex; gap:8px; margin-top:8px; } .cnBtns button { flex:1; height:42px; border:0; border-radius:12px; background:var(--card); color:#fff; font:600 14px inherit; font-family:inherit; }
+  .cnBtns button.on { background:#ff453a; } .cnBtns button:active { background:var(--card2); }
+  .cnPad { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px; } .cnPad button { height:40px; border:0; border-radius:11px; background:#2c2c2e; color:#fff; font:600 15px inherit; font-family:inherit; padding:0; }
+  .cnPad button:active { background:#48484a; transform:scale(.94); }
+  .cnSum { display:flex; flex-direction:column; gap:6px; }
+  .cnBar { position:relative; background:#2c2c2e; border-radius:9px; padding:7px 10px; font-size:13px; display:flex; justify-content:space-between; overflow:hidden; }
+  .cnBar i { position:absolute; left:0; top:0; bottom:0; background:rgba(10,132,255,.28); } .cnBar span { position:relative; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .cnBar b { position:relative; font-weight:600; padding-left:8px; white-space:nowrap; }
+  .cnPop { background:var(--card); border-radius:14px; overflow:hidden; }
+  .cnPow { margin-top:10px; } .cnPow button { background:#30d158; color:#000; } .cnPow button:disabled { opacity:.5; }
+  .cnLanB { border:0; border-radius:10px; padding:7px 12px; background:var(--card2); color:#fff; font:600 13px inherit; font-family:inherit; } .cnLanB.go { background:#30d158; color:#000; }
+  .cnRow { gap:10px; padding:10px 12px; border-bottom:1px solid #2c2c2e; align-items:center; font-size:14px; } .cnRow:last-child { border-bottom:0; }
+  .cnRow .ic { font-size:18px; width:24px; text-align:center; } .cnRow .tx { flex:1; min-width:0; } .cnRow .tx b { font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cnRow .tx small { color:var(--mut); font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .cnRow .du { color:var(--mut); font-size:12px; text-align:right; white-space:nowrap; }
+  .cnDay { background:#111; color:var(--mut); font-size:12px; font-weight:600; padding:6px 12px; text-transform:uppercase; letter-spacing:.4px; }
+  .cnMore { width:100%; height:44px; border:0; background:none; color:var(--blue); font:600 15px inherit; font-family:inherit; }
+  .cnLog { font-size:13px; color:#aeaeb2; } .cnLog div { padding:6px 12px; border-bottom:1px solid #2c2c2e; } .cnLog div:last-child { border:0; } .cnLog b { color:#fff; font-weight:500; }
+  .cnVer { display:flex; align-items:center; gap:10px; } .cnVer .tx { flex:1; font-size:14px; } .cnVer small { display:block; color:var(--mut); font-size:12px; margin-top:2px; }
+  .cnVer button { height:38px; padding:0 14px; border:0; border-radius:11px; background:var(--blue); color:#fff; font:600 14px inherit; font-family:inherit; }
+  .cnScr { touch-action:none; cursor:pointer; }
+  .cnScr .dot { position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background:rgba(10,132,255,.55); border:2px solid #fff; pointer-events:none; animation:cnTap .6s forwards; }
+  @keyframes cnTap { from { transform:scale(.4); opacity:1; } to { transform:scale(1.6); opacity:0; } }
+  .cnHint { color:var(--mut); font-size:12px; text-align:center; margin-top:6px; }
+  .cnWeb input { width:100%; margin:0; font-size:15px; padding:12px 14px; background:#2c2c2e; border:0; border-radius:12px; color:#fff; font-family:inherit; }
+  .cnWebRow { display:flex; gap:8px; margin-top:8px; align-items:center; } .cnWebRow input { flex:1; }
+  .cnWebRow button { height:42px; padding:0 14px; border:0; border-radius:12px; background:#2c2c2e; color:#fff; font:600 14px inherit; font-family:inherit; white-space:nowrap; }
+  .cnWebRow button.pri { background:var(--blue); }
+  .cnWebNow { font-size:14px; margin-top:10px; color:#aeaeb2; } .cnWebNow b { color:#fff; font-weight:600; }
+  .cnKiosk { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:14px; } .cnKiosk span { flex:1; } .cnKiosk small { display:block; color:var(--mut); font-size:12px; }
+  .cnEmpty { color:var(--mut); font-size:14px; text-align:center; padding:16px; }
+</style>
+</head>
+<body>
+  <header><div class="logo">SAAD<span>TV</span></div><div id="status"><i></i>Lista</div></header>
+  <div id="nokey">Escanea el código QR que aparece en la TV<br>para conectarte.</div>
+
+  <div id="main">
+    <div class="seg"><button data-v="ctl" class="on">Control</button><button data-v="fot">Fotos</button><button data-v="msg">Mensaje</button><button data-v="adv">Avanzado</button><button data-v="con">CONNECT</button></div>
+
+    <section class="view on" id="v-ctl">
+      <div class="row">
+        <button class="btn round power" data-k="KEY_POWER" aria-label="Apagar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/></svg></button>
+        <button class="btn" data-saad>SAAD TV</button>
+        <button class="btn sleepB" id="gameOpen"><span class="moon">🎮</span> Juegos</button>
+        <button class="btn sleepB" id="sleepOpen"><span class="moon">☾</span> Dormir</button>
+      </div>
+      <div class="padRow">
+        <div class="pad">
+          <button class="u" data-k="KEY_UP" aria-label="Arriba">▲</button>
+          <button class="l" data-k="KEY_LEFT" aria-label="Izquierda">◀</button>
+          <button class="ok" data-k="KEY_ENTER">OK</button>
+          <button class="r" data-k="KEY_RIGHT" aria-label="Derecha">▶</button>
+          <button class="d" data-k="KEY_DOWN" aria-label="Abajo">▼</button>
+        </div>
+        <div class="volCol">
+          <button class="vb" data-k="KEY_VOLUP" aria-label="Subir volumen">+</button>
+          <button class="vb mute" data-k="KEY_MUTE" aria-label="Silencio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+          <button class="vb" data-k="KEY_VOLDOWN" aria-label="Bajar volumen">−</button>
+        </div>
+      </div>
+      <div class="row five">
+        <button class="btn" data-k="KEY_RETURN"><b>‹</b><small>Atrás</small></button>
+        <button class="btn" data-k="KEY_PLAY"><b>▶︎❚❚</b><small>Pausa</small></button>
+        <button class="btn" id="numOpen"><b>123</b><small>Números</small></button>
+        <button class="btn" data-k="KEY_HOME"><b>⌂</b><small>Samsung</small></button>
+      </div>
+      <h3>Apps</h3>
+      <div class="apps six">
+        <button class="app" style="background:#000" data-app="org.tizen.netflix-app" data-n="Netflix"><img src="logos/netflix.svg" style="width:74%"></button>
+        <button class="app" style="background:radial-gradient(120% 140% at 50% 0%,#1b3f9b,#0b1d55 55%,#050d2c)" data-app="MCmYXNxgcu.DisneyPlus" data-n="Disney+"><img src="logos/disney.svg" style="width:62%;filter:brightness(0) invert(1)"></button>
+        <button class="app" style="background:linear-gradient(160deg,#1a2735,#0b131c)" data-app="org.tizen.primevideo" data-n="Prime Video"><img src="logos/prime.svg" style="width:74%"></button>
+        <button class="app" style="background:#fff" data-app="9Ur5IzDKqV.TizenYouTube" data-n="YouTube"><img src="logos/youtube.svg" style="width:72%"></button>
+        <button class="app" style="background:#000;box-shadow:inset 0 0 0 1px #333" data-app="com.samsung.tv.aria-video" data-n="Apple TV"><img src="logos/appletv.svg" style="width:44%"></button>
+        <button class="app hbo" style="background:linear-gradient(150deg,#2a0a6b,#12062e 60%,#05010f)" data-app="5b8c3eb16b.BeamCTVDev" data-n="HBO Max"><b>HBO</b><i>max</i></button>
+      </div>
+      <h3>Ambiente</h3>
+      <div class="row amb4">
+        <button class="btn" data-ss="fogata">🔥 Fogata</button>
+        <button class="btn" data-ss="arte">🖼️ Arte</button>
+        <button class="btn" data-ss="fun">💃 Fun TV</button>
+        <button class="btn" data-ss="fotos">📷 Fotos</button>
+      </div>
+      <div id="tpWrap">
+        <div id="tp"><div class="tpMsg"></div></div>
+        <button id="tpToggle"></button>
+      </div>
+    </section>
+
+    <section class="view" id="v-fot">
+      <input id="fromF" maxlength="30" placeholder="Tu nombre" autocomplete="name">
+      <label class="pick" for="files"><span class="pickIcon">＋</span><span>Elegir fotos</span><small>Se guardan en la tele para el Marco de fotos</small></label>
+      <input type="file" id="files" accept="image/*" multiple hidden>
+      <div id="queue"></div>
+      <h3 id="sentH" style="display:none">Fotos que mandaste</h3>
+      <div id="sent"></div>
+      <div class="note">La tele tiene que estar prendida en las próximas 3 horas para recibirlas.<br>Toca ✕ en una foto para quitarla de la tele.</div>
+    </section>
+
+    <section class="view" id="v-adv">
+      <h3>⏰ Encender solita</h3>
+      <div id="schList"></div>
+      <button class="send" id="schAdd">+ Agregar horario</button>
+      <div class="note" id="schNote" style="margin-top:0;padding-top:10px"></div>
+      <h3 style="margin-top:22px">Más</h3>
+      <button class="item" id="protOpen"><span class="ic">🖼️</span><span class="tx">Protector de pantalla<small id="protSub">Qué sale cuando nadie usa la tele</small></span><span class="ch">›</span></button>
+      <button class="item" id="codeOpen"><span class="ic">🔑</span><span class="tx">Código de acceso<small>Cambiar el QR si el link llega a alguien más</small></span><span class="ch">›</span></button>
+    </section>
+
+
+    <section class="view" id="v-con">
+      <div class="cnDevs" id="cnDevs" style="display:none"></div>
+      <div class="cnCard">
+        <div class="cnTop"><span class="cnDot" id="cnDot"></span><span class="cnName" id="cnName">Tele</span><span class="cnWhen" id="cnWhen">Conectando…</span></div>
+        <div class="cnNow" id="cnNow"></div>
+        <div class="cnStats"><div>Volumen<b id="cnVol">—</b></div><div>En línea desde<b id="cnSince">—</b></div><div>Cel viendo<b id="cnViewers">—</b></div></div>
+        <div class="cnBtns cnPow" id="cnPow" style="display:none"><button id="cnWake">⏻ Encender la tele</button></div>
+        <div class="cnBtns" id="cnOffRow" style="display:none"><button id="cnVoff">⏻ Apagar (pantalla negra, sigue en línea)</button></div>
+      </div>
+      <h3>Pantalla <span class="cnWhen" id="cnSnapT"></span></h3>
+      <div class="cnScr" id="cnScr"><div class="msg" id="cnScrMsg"><b>📺</b>Toca “Ver ahora” para ver lo que está en la tele</div><img id="cnImg" alt="" style="display:none"><span class="tag" id="cnTag" style="display:none"></span></div>
+      <div class="cnHint">Toca la imagen para hacer clic ahí · desliza para moverte</div>
+      <div class="cnBtns"><button id="cnSnap">📷 Ver ahora</button><button id="cnLive">● En vivo</button></div>
+      <div class="cnPad" id="cnPad">
+        <button data-ck="KEY_LEFT">◀</button><button data-ck="KEY_UP">▲</button><button data-ck="KEY_DOWN">▼</button><button data-ck="KEY_RIGHT">▶</button><button data-ck="KEY_ENTER">OK</button><button data-ck="KEY_RETURN">‹</button><button data-cc="saad">⌂</button>
+        <button data-ck="KEY_VOLDOWN">🔉</button><button data-ck="KEY_VOLUP">🔊</button><button data-ck="KEY_MUTE">🔇</button><button data-cc="fogata">🔥</button><button data-cc="arte">🖼️</button><button data-cc="fotos">📷</button><button data-cc="sleep">☾</button>
+      </div>
+      <h3>📡 Teles en la misma red <button id="cnLanScan">Buscar</button></h3>
+      <div class="cnPop" id="cnLan"><div class="cnEmpty">Buscando…</div></div>
+      <h3>🌐 Página web en la tele</h3>
+      <div class="cnCard cnWeb">
+        <div class="cnWebRow"><input id="cnUrl" type="url" inputmode="url" placeholder="Escribe o pega una dirección" autocomplete="off" autocapitalize="off"><button class="pri" id="cnOpen">Abrir</button></div>
+        <div class="cnKiosk"><span>Modo kiosko<small>La página se queda fija, aunque la tele se reinicie</small></span><button class="sw" id="cnKiosk"></button></div>
+        <div id="cnWebOn" style="display:none">
+          <div class="cnWebNow" id="cnWebNow"></div>
+          <div class="cnWebRow"><button id="cnWBack">‹ Atrás</button><button id="cnWReload">↻</button><button id="cnWClose">✕ Cerrar</button></div>
+          <div class="cnWebRow"><input id="cnWText" placeholder="Escribir en la página (toca antes el campo)" autocomplete="off"><button class="pri" id="cnWSend">⏎</button></div>
+        </div>
+      </div>
+      <h3>Proof of play · últimas 24 h <a href="#" id="cnCsv">Descargar</a></h3>
+      <div class="cnSum" id="cnSum"></div>
+      <h3>Qué se vio</h3>
+      <div class="cnPop" id="cnPop"><div class="cnEmpty">Cargando…</div></div>
+      <h3>Versión</h3>
+      <div class="cnCard cnVer"><div class="tx" id="cnVer">—</div><button id="cnUpd">Actualizar</button></div>
+      <h3>Bitácora <button id="cnLogMore">Ver</button></h3>
+      <div class="cnPop cnLog" id="cnLog" style="display:none"></div>
+      <div class="note" id="cnNote">Funciona desde cualquier lugar, no hace falta estar en la casa.</div>
+    </section>
+
+    <section class="view" id="v-msg">
+      <input id="from" maxlength="30" placeholder="Tu nombre" autocomplete="name">
+      <textarea id="text" maxlength="280" placeholder="Escribe un mensaje para la tele…"></textarea>
+      <div class="chips">
+        <button class="chip">Ya llegué 🏠</button><button class="chip">¡Los quiero! ❤️</button>
+        <button class="chip">¿Qué vemos hoy? 🍿</button><button class="chip">Bajen a cenar 🍝</button>
+      </div>
+      <button class="send" id="send">Enviar a la TV</button>
+      <div class="note">Tu mensaje aparece en la TV como una notificación.</div>
+    </section>
+  </div>
+
+  <div class="sheet" id="sheetSleep"><div class="sheetBox">
+    <div class="shT">☾ Apagar la tele en…</div>
+    <div class="shGrid"><button data-sleep="30">30 min</button><button data-sleep="60">60 min</button><button data-sleep="90">90 min</button><button data-sleep="120">120 min</button></div>
+    <button class="shCancel" data-sleep="0">Quitar el temporizador</button>
+    <button class="shClose">Cerrar</button>
+  </div></div>
+  <div class="sheet" id="sheetGame"><div class="sheetBox">
+    <div class="shT">🎮 Juegos en la tele</div>
+    <div class="shGrid g3"><button data-game="ajedrez"><span>♞</span>Ajedrez</button><button data-game="bloques"><span>▦</span>Bloques</button><button data-game="capsulas"><span>💊</span>Cápsulas</button></div>
+    <div class="shNote">Juega con las flechas y OK del control.<br>OK o tocar el trackpad gira la pieza · ▲ la deja caer · ‹ pausa</div>
+    <button class="shClose">Cerrar</button>
+  </div></div>
+  <div class="sheet" id="sheetNum"><div class="sheetBox">
+    <div class="shT">Números</div>
+    <div class="numGrid">
+      <button data-k="KEY_1">1</button><button data-k="KEY_2">2</button><button data-k="KEY_3">3</button>
+      <button data-k="KEY_4">4</button><button data-k="KEY_5">5</button><button data-k="KEY_6">6</button>
+      <button data-k="KEY_7">7</button><button data-k="KEY_8">8</button><button data-k="KEY_9">9</button>
+      <button data-k="KEY_RETURN">‹</button><button data-k="KEY_0">0</button><button data-k="KEY_ENTER">OK</button>
+    </div>
+    <button class="shClose">Cerrar</button>
+  </div></div>
+  <div class="sheet" id="sheetSch"><div class="sheetBox tall">
+    <div class="shT" id="schT">Nuevo horario</div>
+    <input type="time" class="timeIn" id="schTime" value="07:00">
+    <div class="lbl">Qué días</div>
+    <div class="days" id="schDays"><button data-d="1">L</button><button data-d="2">M</button><button data-d="3">M</button><button data-d="4">J</button><button data-d="5">V</button><button data-d="6">S</button><button data-d="0">D</button></div>
+    <div class="lbl">Qué abrir</div>
+    <div class="pickApps" id="schApps">
+        <button class="app saad" data-papp="saad">SAAD TV</button>
+        <button class="app" style="background:#000" data-papp="org.tizen.netflix-app"><img src="logos/netflix.svg" style="width:74%"></button>
+        <button class="app" style="background:radial-gradient(120% 140% at 50% 0%,#1b3f9b,#0b1d55 55%,#050d2c)" data-papp="MCmYXNxgcu.DisneyPlus"><img src="logos/disney.svg" style="width:62%;filter:brightness(0) invert(1)"></button>
+        <button class="app" style="background:linear-gradient(160deg,#1a2735,#0b131c)" data-papp="org.tizen.primevideo"><img src="logos/prime.svg" style="width:74%"></button>
+        <button class="app" style="background:#fff" data-papp="9Ur5IzDKqV.TizenYouTube"><img src="logos/youtube.svg" style="width:72%"></button>
+        <button class="app" style="background:#000;box-shadow:inset 0 0 0 1px #333" data-papp="com.samsung.tv.aria-video"><img src="logos/appletv.svg" style="width:44%"></button>
+        <button class="app hbo" style="background:linear-gradient(150deg,#2a0a6b,#12062e 60%,#05010f)" data-papp="5b8c3eb16b.BeamCTVDev"><b>HBO</b><i>max</i></button>
+        <button class="app txt" data-papp="none">Solo<br>prender</button>
+    </div>
+    <div class="lbl" id="schWhatL">Qué poner</div>
+    <div class="opts" id="schWhat"><button data-w="inicio">Inicio</button><button data-w="fogata">🔥 Fogata</button><button data-w="fotos">📷 Todas las fotos</button><button data-w="cel">📱 Fotos del cel</button><button data-w="familia">👨‍👩‍👧 Fotos de la familia</button><button data-w="arte">🖼️ Arte</button><button data-w="fun">💃 Fun TV</button></div>
+    <input id="schUrl" type="url" inputmode="url" placeholder="Pega el link (opcional)" autocomplete="off">
+    <div class="hintBox" id="schHint"></div>
+    <div class="lbl">Volumen</div>
+    <div class="vrow"><span>🔈</span><input type="range" id="schVol" min="0" max="50" value="15"><b id="schVolN">15</b><label><input type="checkbox" id="schVolKeep"> No cambiar</label></div>
+    <div class="lbl">Apagar después de</div>
+    <div class="opts" id="schOff"><button data-o="0">Nunca</button><button data-o="30">30 min</button><button data-o="60">1 h</button><button data-o="90">1½ h</button><button data-o="120">2 h</button></div>
+    <div class="rowBtns"><button class="bDel" id="schDel">Borrar</button><button class="bTry" id="schTry">Probar ahora</button></div>
+    <div class="rowBtns" style="margin-top:10px"><button class="bSave" id="schSave">Guardar</button></div>
+    <button class="shClose">Cancelar</button>
+  </div></div>
+  <div class="sheet" id="sheetProt"><div class="sheetBox">
+    <div class="shT">🖼️ Protector de pantalla</div>
+    <div class="lbl" style="margin-top:0">Qué mostrar</div>
+    <div class="opts" id="protWhat"><button data-w="fotos">📷 Todas las fotos</button><button data-w="cel">📱 Fotos del cel</button><button data-w="familia">👨‍👩‍👧 Fotos de la familia</button><button data-w="arte">🖼️ Arte</button><button data-w="fogata">🔥 Fogata</button><button data-w="alt">🔄 Alternar</button></div>
+    <div class="lbl">Empieza si nadie usa la tele en</div>
+    <div class="opts" id="protMs"><button data-ms="300000">5 min</button><button data-ms="600000">10 min</button><button data-ms="1200000">20 min</button><button data-ms="1800000">30 min</button><button data-ms="0">Nunca</button></div>
+    <div class="lbl">Marco (Arte y Marco de fotos) · cambia al instante</div>
+    <div class="opts" id="protFrame"><button data-fr="nogal"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Nogal;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#5c3821</button><button data-fr="roble"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Roble;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#ba8e5e</button><button data-fr="cerezo"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Cerezo;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#7c341e</button><button data-fr="negro"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Negro;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#1e1e1e</button><button data-fr="blanco"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Blanco;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#ece9e2</button><button data-fr="aluminio"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Aluminio;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#c4c6c8</button><button data-fr="dorado"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Dorado;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#b0883a</button><button data-fr="plata"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Plata;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#acaca7</button><button data-fr="barroco"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Barroco;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#a07830</button><button data-fr="ebano"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Ébano y oro;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#201a16</button><button data-fr="rustico"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Rústico;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#82705c</button><button data-fr="flotante"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Flotante;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>#2e2824</button><button data-fr="sin"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:Sin marco;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i>transparent</button></div>
+    <div class="rowBtns"><button class="bSave" id="protSave">Guardar en la tele</button></div>
+    <button class="shClose">Cerrar</button>
+  </div></div>
+  <div class="sheet" id="sheetCode"><div class="sheetBox">
+    <div class="shT">🔑 Código de acceso</div>
+    <div class="hintBox">Si el link del control llega a alguien que no debe, cámbialo:<br><br>
+      1. En la tele ve a <b style="color:#fff">⚙︎ Ajustes → Cambiar código de acceso</b> y aprieta OK dos veces.<br>
+      2. Sale un QR nuevo. Escanéalo con la cámara de cada cel.<br><br>
+      El link viejo deja de funcionar al momento. El ajedrez entre teles no cambia.</div>
+    <div id="codeApp"></div>
+    <button class="shClose">Cerrar</button>
+  </div></div>
+  <div id="toast"></div>
+
+<script>
+(function () {
+  var h = location.hash.slice(1).split('.');
+  var topic = /^[A-Za-z0-9_-]{12,64}$/.test(h[0] || '') ? h[0] : '';
+  if (topic) try { localStorage.setItem('saad_topic', topic); } catch (e) {}
+  else if (window.SaadNative && SaadNative.topic) topic = SaadNative.topic(); /* en la app manda el código que guardó la app */
+  if (!topic) try { topic = localStorage.getItem('saad_topic') || ''; } catch (e) {}
+  if (!topic) { document.getElementById('main').style.display = 'none'; document.getElementById('nokey').style.display = 'block'; return; }
+
+  function $(s) { return document.querySelector(s); }
+  var tT;
+  function toast(m, ms) { var t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(tT); tT = setTimeout(function () { t.className = ''; }, ms || 1800); }
+  function status(ok, txt) { var s = $('#status'); s.innerHTML = '<i style="background:' + (ok ? '#30d158' : '#ff9f0a') + '"></i>' + txt; }
+
+  function send(obj, title) {
+    return fetch('https://ntfy.sh/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: topic, message: JSON.stringify(obj), title: title || 'saad' })
+    }).then(function (r) { if (!r.ok) throw 0; status(true, 'Lista'); return r; })
+      .catch(function () { status(false, 'Sin conexión'); toast('No se pudo enviar'); throw 0; });
+  }
+  function buzz() { if (navigator.vibrate) navigator.vibrate(12); }
+
+  /* Pestañas */
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + b.dataset.v); });
+      if (b.dataset.v === 'ctl' && window.fitTrackpad) setTimeout(window.fitTrackpad, 30);
+    };
+  });
+  if (h[1] === 'm') document.querySelector('.seg button[data-v=msg]').click();
+  if (h[1] === 'f') document.querySelector('.seg button[data-v=fot]').click();
+
+  /* Botones del control */
+  function bind(el, fn) {
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); el.classList.add('hit'); buzz(); fn(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove('hit'); }); });
+  }
+  /* App de Android: los botones van directo a la tele por el wifi (también dentro de Netflix, apagar, números…).
+     Si la app no alcanza a la tele (fuera de casa), se usan por internet como siempre. */
+  var NATIVE = window.SaadNative || null;
+  function nativeReady() { if (!NATIVE) return false; var st = NATIVE.state(); return st === 'ok' || st === 'pairing' || st === 'connecting'; }
+  window.saadKey = function (k) {
+    if (NATIVE && k === 'KEY_POWER' && NATIVE.state() !== 'off') { NATIVE.power(); toast('Encendido / apagado'); return; }
+    if (k === 'KEY_POWER') {
+      /* fuera de casa: solo se puede "prender" si se apagó con ⏻ Apagar de CONNECT (pantalla negra); en reposo real Samsung no deja */
+      send({ t: 'saad' }).then(function () { toast('Fuera de casa solo prende si la apagaste con ⏻ Apagar de CONNECT', 5000); }).catch(function () {});
+      return;
+    }
+    if (nativeReady()) { NATIVE.key(k); return; }
+    send({ t: 'key', k: k }).catch(function () {});
+  };
+  window.saadBack = function () { var o = document.querySelector('.sheet.on'); if (o) { o.classList.remove('on'); return true; } return false; };
+  window.onNativeState = function (st) {
+    if (st === 'ok') status(true, 'Directo');
+    else if (st === 'pairing') status(false, 'Acepta “Permitir” en la tele');
+    else if (st === 'denied') status(false, 'La tele no dio permiso');
+    else if (st === 'off') status(true, 'Por internet');
+  };
+  if (NATIVE) { document.body.classList.add('native'); NATIVE.connect(); setTimeout(function () { window.onNativeState(NATIVE.state()); }, 300); }
+  document.querySelectorAll('[data-k]').forEach(function (b) { bind(b, function () { window.saadKey(b.dataset.k); }); });
+  function openApp(id, n, cmd) {
+    if (nativeReady()) { NATIVE.launch(id); toast('Abriendo ' + n); return; }
+    send(cmd).then(function () { toast('Abriendo ' + n); }).catch(function () {});
+  }
+  document.querySelectorAll('[data-app]').forEach(function (b) { bind(b, function () { openApp(b.dataset.app, b.dataset.n, { t: 'app', id: b.dataset.app }); }); });
+  document.querySelectorAll('[data-saad],[data-saad2]').forEach(function (sb) { bind(sb, function () { openApp('DSInicio01.Inicio', 'SAAD TV', { t: 'saad' }); }); });
+
+  /* Dormir y números: hojas que suben desde abajo */
+  function openSheet(id) { $(id).classList.add('on'); }
+  document.querySelectorAll('.sheet').forEach(function (sh) {
+    sh.addEventListener('click', function (e) { if (e.target === sh || e.target.classList.contains('shClose')) sh.classList.remove('on'); });
+  });
+  $('#sleepOpen').onclick = function () { openSheet('#sheetSleep'); };
+  $('#numOpen').onclick = function () { openSheet('#sheetNum'); };
+  /* Trackpad: desliza para mover (cada ~45 px = un paso), toca para OK. Se puede apagar para no moverle por error. */
+  (function () {
+    var tp = $('#tp'), tg = $('#tpToggle'), msg = tp.querySelector('.tpMsg'), wrap = $('#tpWrap');
+    var on = (function () { try { return localStorage.getItem('saad_tp') !== '0'; } catch (e) { return true; } })();
+    function paint() {
+      tp.classList.toggle('off', !on); tg.classList.toggle('on', on);
+      tg.textContent = on ? 'Trackpad: encendido' : 'Trackpad: apagado';
+      msg.innerHTML = on ? 'Desliza para moverte · Toca para OK' : 'Trackpad apagado<br>Toca el botón de arriba para encenderlo';
+    }
+    tg.onclick = function () { on = !on; try { localStorage.setItem('saad_tp', on ? '1' : '0'); } catch (e) {} paint(); };
+    /* se esconde solo si de verdad no cabe; se vuelve a medir cuando la pantalla termina de acomodarse (al abrir la app,
+       al girar o desdoblar el Fold, al volver a la app y al regresar a Control) */
+    function fit() {
+      if (!$('#v-ctl').classList.contains('on')) return;
+      wrap.classList.toggle('tiny', false); wrap.classList.toggle('tiny', wrap.offsetHeight < 90);
+    }
+    window.fitTrackpad = fit;
+    window.addEventListener('resize', fit); window.addEventListener('load', fit);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(fit, 100); });
+    [50, 400, 1200, 3000].forEach(function (t) { setTimeout(fit, t); });
+    if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(document.body);
+    var sx, sy, ax, ay, t0, moved, dot, STEP = 45;
+    function key(k) { if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} window.saadKey(k); }
+    tp.addEventListener('touchstart', function (e) {
+      if (!on) return; e.preventDefault();
+      var t = e.touches[0], r = tp.getBoundingClientRect();
+      sx = ax = t.clientX; sy = ay = t.clientY; t0 = Date.now(); moved = false;
+      dot = document.createElement('div'); dot.className = 'dotT'; dot.style.left = (t.clientX - r.left) + 'px'; dot.style.top = (t.clientY - r.top) + 'px'; tp.appendChild(dot);
+    }, { passive: false });
+    tp.addEventListener('touchmove', function (e) {
+      if (!on) return; e.preventDefault();
+      var t = e.touches[0], r = tp.getBoundingClientRect(), dx = t.clientX - ax, dy = t.clientY - ay;
+      if (dot) { dot.style.left = (t.clientX - r.left) + 'px'; dot.style.top = (t.clientY - r.top) + 'px'; }
+      if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) moved = true;
+      if (Math.abs(dx) >= STEP && Math.abs(dx) > Math.abs(dy)) { key(dx > 0 ? 'KEY_RIGHT' : 'KEY_LEFT'); ax = t.clientX; ay = t.clientY; }
+      else if (Math.abs(dy) >= STEP && Math.abs(dy) > Math.abs(dx)) { key(dy > 0 ? 'KEY_DOWN' : 'KEY_UP'); ax = t.clientX; ay = t.clientY; }
+    }, { passive: false });
+    tp.addEventListener('touchend', function (e) {
+      if (!on) return; e.preventDefault();
+      if (!moved && Date.now() - t0 < 350) key('KEY_ENTER');
+      var d = dot; dot = null; if (d) { d.style.opacity = 0; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 260); }
+    }, { passive: false });
+    paint();
+  })();
+  $('#gameOpen').onclick = function () { openSheet('#sheetGame'); };
+  document.querySelectorAll('[data-game]').forEach(function (b) { b.onclick = function () {
+    send({ t: 'game', g: b.dataset.game }).then(function () { toast('Abriendo ' + b.lastChild.textContent + ' en la tele'); $('#sheetGame').classList.remove('on'); }).catch(function () {});
+  }; });
+  var sleepLbl = $('#sleepOpen');
+  document.querySelectorAll('[data-sleep]').forEach(function (b) { bind(b, function () {
+    var m = parseInt(b.dataset.sleep, 10);
+    send({ t: 'sleep', m: m }).then(function () {
+      toast(m ? '☾ La tele se duerme en ' + m + ' min' : 'Temporizador quitado');
+      sleepLbl.innerHTML = '<span class="moon">☾</span> ' + (m ? m + ' min' : 'Dormir');
+      $('#sheetSleep').classList.remove('on');
+    }).catch(function () {});
+  }); });
+
+  document.querySelectorAll('[data-ss]').forEach(function (b) { bind(b, function () { send({ t: 'ss', m: b.dataset.ss }).then(function () { toast(b.textContent.trim()); }).catch(function () {}); }); });
+
+  /* Fotos: se achican en el cel (rápido y ligero) y viajan a la tele por el mismo canal secreto */
+  var SENT_KEY = 'saad_sent';
+  function loadSent() { try { return JSON.parse(localStorage.getItem(SENT_KEY)) || []; } catch (e) { return []; } }
+  function saveSent(l) { try { localStorage.setItem(SENT_KEY, JSON.stringify(l.slice(0, 30))); } catch (e) {} }
+  var fromF = $('#fromF');
+  try { fromF.value = localStorage.getItem('saad_from') || ''; } catch (e) {}
+  function loadImg(file) {
+    return new Promise(function (ok, ko) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; });
+  }
+  function shrink(im, max, q) {
+    var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c;
+  }
+  function renderSent() {
+    var l = loadSent(), box = $('#sent'); box.innerHTML = '';
+    $('#sentH').style.display = l.length ? '' : 'none';
+    l.forEach(function (p) {
+      var d = document.createElement('div'); d.className = 'sp';
+      d.innerHTML = '<img src="' + p.thumb + '"><button class="x" aria-label="Quitar">✕</button>' + (p.ok ? '<span class="ok">✓ En la tele</span>' : '');
+      d.querySelector('.x').onclick = function () {
+        if (!confirm('¿Quitar esta foto de la tele?')) return;
+        send({ t: 'photo-del', ref: p.id }).then(function () {
+          saveSent(loadSent().filter(function (x) { return x.id !== p.id; })); renderSent(); toast('Foto quitada');
+        }).catch(function () {});
+      };
+      box.appendChild(d);
+    });
+  }
+  function uploadOne(file, from, row) {
+    return loadImg(file).then(function (im) {
+      var big = shrink(im, 1920), thumb = shrink(im, 240).toDataURL('image/jpeg', .7);
+      row.querySelector('img').src = thumb;
+      return new Promise(function (ok) { big.toBlob(ok, 'image/jpeg', .86); }).then(function (blob) {
+        var url = 'https://ntfy.sh/' + topic + '?filename=foto.jpg&title=' + encodeURIComponent(from) +
+          '&message=' + encodeURIComponent(JSON.stringify({ t: 'photo', from: from }));
+        return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+        var l = loadSent(); l.unshift({ id: j.id, thumb: thumb, time: Date.now() }); saveSent(l);
+        row.querySelector('span').textContent = 'Enviada ✓'; renderSent();
+      });
+    }).catch(function () { row.querySelector('span').textContent = 'No se pudo enviar'; });
+  }
+  $('#files').onchange = function () {
+    var files = [].slice.call(this.files || []); this.value = '';
+    if (!files.length) return;
+    var from = fromF.value.trim() || 'Alguien';
+    try { localStorage.setItem('saad_from', from); } catch (e) {}
+    var q = $('#queue'), chain = Promise.resolve();
+    files.forEach(function (f, i) {
+      var row = document.createElement('div'); row.className = 'q';
+      row.innerHTML = '<img alt=""><span>Esperando…</span>'; q.appendChild(row);
+      chain = chain.then(function () { row.querySelector('span').textContent = 'Enviando ' + (i + 1) + ' de ' + files.length + '…'; return uploadOne(f, from, row); });
+    });
+    chain.then(function () { toast(files.length === 1 ? '¡Foto enviada a la tele!' : '¡' + files.length + ' fotos enviadas!'); setTimeout(function () { q.innerHTML = ''; }, 4000); });
+  };
+  /* La tele confirma cuando la guardó */
+  try {
+    var es = new EventSource('https://ntfy.sh/' + topic + '/sse');
+    es.onmessage = function (e) {
+      try {
+        var ev = JSON.parse(e.data), o = JSON.parse(ev.message || '{}');
+        if (o.t === 'schedList') { onSchedList(o.list); return; }
+        if (o.t !== 'ack' || o.what !== 'saved') return;
+        var l = loadSent(), ch = false; l.forEach(function (p) { if (p.id === o.id && !p.ok) { p.ok = true; ch = true; } });
+        if (ch) { saveSent(l); renderSent(); }
+      } catch (x) {}
+    };
+  } catch (e) {}
+  renderSent();
+
+  /* ---------- Avanzado: horarios para que la tele se prenda y ponga algo ---------- */
+  var SCH_KEY = 'saad_sched', DN = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  var APPN = { saad: 'SAAD TV', none: 'Solo prender', 'org.tizen.netflix-app': 'Netflix', 'MCmYXNxgcu.DisneyPlus': 'Disney+', 'org.tizen.primevideo': 'Prime Video',
+    '9Ur5IzDKqV.TizenYouTube': 'YouTube', 'com.samsung.tv.aria-video': 'Apple TV', '5b8c3eb16b.BeamCTVDev': 'HBO Max' };
+  var WHATN = { inicio: 'Inicio', fogata: 'Fogata', fotos: 'Todas las fotos', cel: 'Fotos del cel', familia: 'Fotos de la familia', arte: 'Arte', fun: 'Fun TV', alt: 'Alternar' };
+  var YT = '9Ur5IzDKqV.TizenYouTube', NF = 'org.tizen.netflix-app';
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function schLoad() { try { return JSON.parse(localStorage.getItem(SCH_KEY)) || []; } catch (e) { return []; } }
+  function schStore(l) {
+    l.sort(function (a, b) { return a.h * 60 + a.m - b.h * 60 - b.m; });
+    try { localStorage.setItem(SCH_KEY, JSON.stringify(l)); } catch (e) {}
+    if (NATIVE && NATIVE.setSchedule) try { NATIVE.setSchedule(JSON.stringify(l)); } catch (e) {}
+  }
+  function schSend(l, msg) { schStore(l); schRender(); return send({ t: 'sched', list: l }).then(function () { if (msg) toast(msg); }); }
+  function onSchedList(l) { if (!Array.isArray(l)) return; schStore(l); schRender(); }
+  function daysTxt(d) {
+    var k = d.slice().sort().join('');
+    if (k === '0123456') return 'Todos los días'; if (k === '12345') return 'Lun a Vie'; if (k === '06') return 'Sáb y Dom'; if (k === '123456') return 'Lun a Sáb';
+    return [1, 2, 3, 4, 5, 6, 0].filter(function (x) { return d.indexOf(x) >= 0; }).map(function (x) { return DN[x]; }).join(', ');
+  }
+  function timeHtml(x) { return (x.h % 12 || 12) + ':' + (x.m < 10 ? '0' : '') + x.m + '<small style="font-size:13px;color:#8e8e93;margin-left:3px">' + (x.h < 12 ? 'am' : 'pm') + '</small>'; }
+  function whatTxt(x) {
+    if (x.app === 'saad') return 'SAAD TV · ' + (WHATN[x.what] || 'Inicio');
+    if (x.app === 'none') return 'Solo prender';
+    return (APPN[x.app] || 'App') + (x.url ? ' · tu link' : '');
+  }
+  function schRender() {
+    var l = schLoad(), box = $('#schList'); box.innerHTML = '';
+    if (!l.length) { box.innerHTML = '<div class="empty">Todavía no hay horarios.</div>'; return; }
+    l.forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'prog';
+      var extra = [daysTxt(x.days)]; if (x.vol != null) extra.push('volumen ' + x.vol); if (x.off) extra.push('se apaga en ' + x.off + ' min');
+      d.innerHTML = '<div class="t">' + timeHtml(x) + '</div><div class="d"><b>' + esc(whatTxt(x)) + '</b><br>' + esc(extra.join(' · ')) + '</div><button class="sw' + (x.on ? ' on' : '') + '" aria-label="Activar"></button>';
+      d.querySelector('.sw').onclick = function (e) {
+        e.stopPropagation(); x.on = !x.on; this.classList.toggle('on', x.on);
+        var all = schLoad().map(function (y) { return y.id === x.id ? x : y; });
+        schSend(all, x.on ? 'Horario activado' : 'Horario en pausa').catch(function () {});
+      };
+      d.onclick = function () { schEdit(x); };
+      box.appendChild(d);
+    });
+  }
+  /* Editor */
+  var ed = null;
+  function sel(list, attr, val) { document.querySelectorAll(list + ' button').forEach(function (b) { b.classList.toggle('on', b.getAttribute(attr) === String(val)); }); }
+  function paintApp() {
+    document.querySelectorAll('#schApps .app').forEach(function (b) { b.classList.toggle('sel', b.dataset.papp === ed.app); });
+    var saad = ed.app === 'saad', link = ed.app === YT || ed.app === NF;
+    $('#schWhat').style.display = saad ? '' : 'none';
+    $('#schWhatL').style.display = ed.app === 'none' ? 'none' : '';
+    $('#schUrl').style.display = link ? '' : 'none';
+    $('#schUrl').placeholder = ed.app === YT ? 'Pega el link de un video o lista de YouTube' : 'Pega el link de la serie o película';
+    var h = $('#schHint');
+    h.style.display = saad ? 'none' : '';
+    h.innerHTML = ed.app === YT ? 'Copia el link desde YouTube (Compartir → Copiar link). Un video o una lista. Si lo dejas vacío, solo se abre YouTube.'
+      : ed.app === NF ? 'Pega el link de Netflix (Compartir → Copiar link). Lo vamos a probar; si la tele no lo acepta, solo se abre Netflix.'
+      : ed.app === 'none' ? 'Solo prende la tele en la pantalla de SAAD TV.'
+      : (APPN[ed.app] || 'Esta app') + ' solo se abre; no deja elegir qué poner.';
+  }
+  function schEdit(x) {
+    ed = x ? JSON.parse(JSON.stringify(x)) : { id: '', h: 7, m: 0, days: [1, 2, 3, 4, 5], on: true, app: 'saad', what: 'inicio', url: '', vol: null, off: 0 };
+    $('#schT').textContent = x ? 'Editar horario' : 'Nuevo horario';
+    $('#schTime').value = (ed.h < 10 ? '0' : '') + ed.h + ':' + (ed.m < 10 ? '0' : '') + ed.m;
+    document.querySelectorAll('#schDays button').forEach(function (b) { b.classList.toggle('on', ed.days.indexOf(+b.dataset.d) >= 0); });
+    sel('#schWhat', 'data-w', ed.what); sel('#schOff', 'data-o', ed.off);
+    $('#schUrl').value = ed.url || '';
+    $('#schVolKeep').checked = ed.vol == null; $('#schVol').value = ed.vol == null ? 15 : ed.vol; $('#schVolN').textContent = $('#schVol').value;
+    $('#schVol').disabled = ed.vol == null;
+    $('#schDel').style.display = x ? '' : 'none';
+    paintApp(); openSheet('#sheetSch');
+  }
+  function readEd() {
+    var t = ($('#schTime').value || '07:00').split(':'); ed.h = +t[0] || 0; ed.m = +t[1] || 0;
+    ed.days = []; document.querySelectorAll('#schDays button.on').forEach(function (b) { ed.days.push(+b.dataset.d); });
+    ed.url = ed.app === YT || ed.app === NF ? $('#schUrl').value.trim().slice(0, 300) : '';
+    ed.vol = $('#schVolKeep').checked ? null : +$('#schVol').value;
+    if (!ed.id) ed.id = Date.now().toString(36);
+    return ed;
+  }
+  function saveEd() {
+    readEd();
+    if (!ed.days.length) { toast('Elige al menos un día'); return null; }
+    var l = schLoad(), found = false;
+    l = l.map(function (y) { if (y.id === ed.id) { found = true; return ed; } return y; });
+    if (!found) { if (l.length >= 12) { toast('Máximo 12 horarios'); return null; } l.push(ed); }
+    return schSend(l, 'Guardado en la tele ✓');
+  }
+  document.querySelectorAll('#schDays button').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); }; });
+  document.querySelectorAll('#schApps .app').forEach(function (b) { b.onclick = function () { ed.app = b.dataset.papp; paintApp(); }; });
+  document.querySelectorAll('#schWhat button').forEach(function (b) { b.onclick = function () { ed.what = b.dataset.w; sel('#schWhat', 'data-w', ed.what); }; });
+  document.querySelectorAll('#schOff button').forEach(function (b) { b.onclick = function () { ed.off = +b.dataset.o; sel('#schOff', 'data-o', ed.off); }; });
+  $('#schVol').oninput = function () { $('#schVolN').textContent = this.value; };
+  $('#schVolKeep').onchange = function () { $('#schVol').disabled = this.checked; };
+  $('#schAdd').onclick = function () { schEdit(null); };
+  $('#schSave').onclick = function () { var p = saveEd(); if (p) p.then(function () { $('#sheetSch').classList.remove('on'); }).catch(function () {}); };
+  $('#schTry').onclick = function () {
+    var p = saveEd(); if (!p) return;
+    var id = ed.id;
+    p.then(function () { return send({ t: 'schedRun', id: id }); }).then(function () { toast('Probando en la tele…'); $('#sheetSch').classList.remove('on'); }).catch(function () {});
+  };
+  $('#schDel').onclick = function () {
+    if (!confirm('¿Borrar este horario?')) return;
+    var id = ed.id;
+    schSend(schLoad().filter(function (y) { return y.id !== id; }), 'Horario borrado').then(function () { $('#sheetSch').classList.remove('on'); }).catch(function () {});
+  };
+  function schNote() {
+    var n = $('#schNote');
+    if (NATIVE && NATIVE.setSchedule) {
+      var ok = !NATIVE.exactOk || NATIVE.exactOk();
+      n.innerHTML = 'Tu cel prende la tele a la hora (tiene que estar en la casa, en el mismo wifi).' +
+        (ok ? '' : '<br><a href="#" id="exactAsk" style="color:#0a84ff">Permitir alarmas para que sea puntual</a>');
+      var a = $('#exactAsk'); if (a) a.onclick = function (e) { e.preventDefault(); NATIVE.askExact(); };
+    } else {
+      n.innerHTML = 'Si la tele está prendida, SAAD TV lo pone a la hora. Para que se prenda sola usa la app SAAD TV del cel, o el temporizador de encendido de la tele.';
+    }
+  }
+  document.querySelector('.seg button[data-v=adv]').addEventListener('click', function () { schRender(); schNote(); send({ t: 'schedGet' }).catch(function () {}); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) schNote(); });
+  schRender();
+
+  /* Protector de pantalla */
+  var PROT_KEY = 'saad_prot', prot = (function () { try { return JSON.parse(localStorage.getItem(PROT_KEY)) || { w: 'fotos', ms: 300000 }; } catch (e) { return { w: 'fotos', ms: 300000 }; } })();
+  function paintProt() {
+    sel('#protWhat', 'data-w', prot.w); sel('#protMs', 'data-ms', prot.ms);
+    $('#protSub').textContent = (WHATN[prot.w] || 'Fotos') + ' · ' + (prot.ms ? 'después de ' + prot.ms / 60000 + ' min' : 'nunca');
+  }
+  document.querySelectorAll('#protWhat button').forEach(function (b) { b.onclick = function () { prot.w = b.dataset.w; paintProt(); }; });
+  document.querySelectorAll('#protMs button').forEach(function (b) { b.onclick = function () { prot.ms = +b.dataset.ms; paintProt(); }; });
+  $('#protOpen').onclick = function () { paintProt(); openSheet('#sheetProt'); };
+  $('#protSave').onclick = function () {
+    send({ t: 'ssw', w: prot.w, ms: prot.ms }).then(function () {
+      try { localStorage.setItem(PROT_KEY, JSON.stringify(prot)); } catch (e) {}
+      toast('Protector guardado en la tele ✓'); $('#sheetProt').classList.remove('on');
+    }).catch(function () {});
+  };
+  paintProt();
+  var frameSel = (function () { try { return localStorage.getItem('saad_frame') || 'nogal'; } catch (e) { return 'nogal'; } })();
+  sel('#protFrame', 'data-fr', frameSel);
+  document.querySelectorAll('#protFrame button').forEach(function (b) {
+    b.onclick = function () {
+      buzz(); frameSel = b.dataset.fr; sel('#protFrame', 'data-fr', frameSel);
+      send({ t: 'frame', v: frameSel }).then(function () { try { localStorage.setItem('saad_frame', frameSel); } catch (e) {} toast('Marco: ' + b.textContent); }).catch(function () {});
+    };
+  });
+
+  /* Código de acceso */
+  $('#codeOpen').onclick = function () {
+    var c = $('#codeApp');
+    if (NATIVE) c.innerHTML = '<div class="hintBox" style="margin-top:10px">En esta app: escanea el QR nuevo con la cámara del cel; se abre en el navegador. Ahí entra a Avanzado → Código de acceso y toca <b style="color:#fff">Usar este código en la app</b>.</div>';
+    else if (/Android/i.test(navigator.userAgent)) c.innerHTML = '<a class="codeBtn" href="intent://code/' + topic + '#Intent;scheme=saadtv;package=tv.saad.control;end">Usar este código en la app</a>';
+    else c.innerHTML = '';
+    openSheet('#sheetCode');
+  };
+
+  /* Mensajes */
+  var from = $('#from'), text = $('#text'), btn = $('#send');
+  try { from.value = localStorage.getItem('saad_from') || ''; } catch (e) {}
+  document.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { text.value = c.textContent; text.focus(); }; });
+  btn.onclick = function () {
+    var t = text.value.trim(), f = from.value.trim() || 'Alguien';
+    if (!t) { toast('Escribe un mensaje'); return; }
+    try { localStorage.setItem('saad_from', f); } catch (e) {}
+    btn.disabled = true;
+    send({ t: 'msg', from: f, text: t }, f).then(function () { text.value = ''; toast('¡Enviado a la TV! ✓'); })
+      .catch(function () {}).then(function () { btn.disabled = false; });
+  };
+})();
+</script>
+
+<script>
+/* CONNECT: estado de la tele, pantalla en vivo, proof of play y actualizaciones (por internet, desde cualquier lugar) */
+(function () {
+  var URL0 = 'https://saad-connect.saadtv-186c17.workers.dev';
+  if (!/^https:/.test(URL0)) { var b0 = document.querySelector('.seg button[data-v=con]'); if (b0) b0.style.display = 'none'; return; }
+  var h = location.hash.slice(1).split('.'), topic = /^[A-Za-z0-9_-]{12,64}$/.test(h[0] || '') ? h[0] : '';
+  if (!topic && window.SaadNative && SaadNative.topic) topic = SaadNative.topic();
+  if (!topic) try { topic = localStorage.getItem('saad_topic') || ''; } catch (e) {}
+  if (!topic || !window.crypto || !crypto.subtle) return;
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function hex(b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function hm(t) { var d = new Date(t); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function ago(t) { var s = (Date.now() - t) / 1000; if (s < 60) return 'ahora'; if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min'; if (s < 86400) return 'hace ' + Math.floor(s / 3600) + ' h'; return 'hace ' + Math.floor(s / 86400) + ' d'; }
+  function dur(ms) { var m = Math.round(ms / 60000); if (m < 1) return Math.max(1, Math.round(ms / 1000)) + ' s'; if (m < 60) return m + ' min'; return Math.floor(m / 60) + ' h ' + (m % 60 ? m % 60 + ' min' : ''); }
+  function dayName(t) { var d = new Date(t), n = new Date(); n.setHours(0, 0, 0, 0); var k = Math.round((n - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); return k === 0 ? 'Hoy' : k === 1 ? 'Ayer' : d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short' }); }
+  var ICON = { inicio: '🏠', app: '📺', arte: '🖼️', fotos: '📷', video: '🎬', game: '🎮', menu: '⚙️', sleep: '☾', off: '⏻', voff: '⏻', web: '🌐' };
+  function toast(m) { var t = $('toast'); t.textContent = m; t.className = 'on'; setTimeout(function () { t.className = ''; }, 1800); }
+
+  var key = '', dev = '', devs = [], ws = null, wsOpen = false, retry = 2000, st = null, popItems = [], live = false, liveT = null, active = false, logOn = false;
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode('saad-connect|' + topic)).then(function (b) { key = hex(b); });
+
+  function loadDevs() {
+    return fetch(URL0 + '/v1/me', { headers: { 'x-saad-key': key } }).then(function (r) { return r.json(); }).then(function (j) {
+      devs = j.devices || [];
+      if (!devs.length) { $('cnWhen').textContent = 'Esta tele todavía no está en CONNECT'; return; }
+      if (!dev || !devs.some(function (d) { return d.id === dev; })) dev = devs[0].id;
+      var box = $('cnDevs'); box.style.display = devs.length > 1 ? 'flex' : 'none';
+      box.innerHTML = devs.map(function (d) { return '<button data-dev="' + esc(d.id) + '" class="' + (d.id === dev ? 'on' : '') + '">' + esc(d.name) + '</button>'; }).join('');
+      connect();
+    }).catch(function () { $('cnWhen').textContent = 'Sin conexión'; setTimeout(function () { if (active) loadDevs(); }, 5000); });
+  }
+  $('cnDevs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; dev = b.dataset.dev; close(); loadDevs(); };
+
+  function connect() {
+    if (ws || !active || !dev) return;
+    ws = new WebSocket(URL0.replace(/^http/, 'ws') + '/v1/view/ws?d=' + dev + '&k=' + key);
+    ws.onopen = function () { wsOpen = true; retry = 2000; tx({ t: 'cmd', c: { t: 'webGet' } }); tx({ t: 'popGet', limit: 60 }); if (logOn) tx({ t: 'logGet' }); if (live) tx({ t: 'live', on: true }); };
+    ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } on(m); };
+    ws.onclose = function (e) {
+      ws = null; wsOpen = false;
+      if (e.code === 4001) { $('cnWhen').textContent = 'Cambió el código: escanea el QR nuevo'; return; }
+      if (active) { setTimeout(connect, retry); retry = Math.min(retry * 2, 30000); }
+    };
+  }
+  function close() { if (ws) try { ws.close(); } catch (e) {} ws = null; wsOpen = false; }
+  function tx(o) { if (wsOpen) try { ws.send(JSON.stringify(o)); return true; } catch (e) {} return false; }
+
+  function on(m) {
+    if (m.t === 'status') { st = m; paint(); }
+    else if (m.t === 'state') { if (st) { st.state = m.state; st.lastSeen = m.lastSeen; st.online = true; paint(); } }
+    else if (m.t === 'snap') showSnap(m);
+    else if (m.t === 'popList') paintPop(m);
+    else if (m.t === 'popNew') tx({ t: 'popGet', limit: 60 });
+    else if (m.t === 'logList') paintLog(m.items);
+    else if (m.t === 'logNew') { if (logOn) tx({ t: 'logGet' }); }
+    else if (m.t === 'err') toast(m.m);
+    else if (m.t === 'web') paintWeb(m.web);
+    else if (m.t === 'lan') { if (st) { st.lan = m.lan; paintLan(); } }
+    else if (m.t === 'reply' && m.r && m.r.k === 'wake') wakeReply(m.r);
+    else if (m.t === 'reply' && m.r && m.r.k === 'tapped' && m.r.input) { var ti = $('cnWText'); ti.value = m.r.value || ''; ti.focus(); toast('Escribe y toca ⏎'); }
+  }
+  function paint() {
+    if (!st) return;
+    var s = st.state || {}, on = st.online;
+    $('cnName').textContent = st.name || 'Tele';
+    $('cnDot').className = 'cnDot ' + (on ? 'on' : 'off');
+    $('cnWhen').textContent = on ? 'En línea' : 'Fuera de línea' + (st.lastSeen ? ' · ' + ago(st.lastSeen) : '');
+    var now = s.n ? (ICON[s.k] || '📺') + ' <b>' + esc(s.k === 'app' ? 'En ' + s.n : s.n) + '</b>' + (s.d ? '<small>' + esc(s.d) + '</small>' : '') + '<small>' + (on ? 'Desde las ' + hm(s.since) + ' (' + dur(Date.now() - s.since) + ')' : 'Último estado conocido') + '</small>' : '<small>Sin datos todavía</small>';
+    $('cnNow').innerHTML = now;
+    $('cnVol').textContent = s.vol == null ? '—' : (s.mute ? '🔇 ' : '') + s.vol;
+    $('cnSince').textContent = on && st.since ? hm(st.since) : '—';
+    $('cnViewers').textContent = st.viewers || 1;
+    var inf = st.info || {}, up = st.update;
+    $('cnVer').innerHTML = 'SAAD TV ' + esc(inf.ver || '?') + (inf.bundle ? ' · paquete ' + inf.bundle : ' · versión instalada') +
+      '<small>' + (up && up.ver > (inf.bundle || 0) ? 'Hay una versión nueva: ' + up.ver + (up.notes ? ' — ' + esc(up.notes) : '') : 'Al día') + (inf.model ? ' · ' + esc(inf.model) : '') + '</small>';
+    $('cnUpd').textContent = up && up.ver > (inf.bundle || 0) ? 'Actualizar ahora' : 'Buscar';
+    var off = !on || (s.power && s.power !== 'on') || s.k === 'voff';
+    $('cnPow').style.display = off ? 'flex' : 'none';
+    $('cnOffRow').style.display = on && !off ? 'flex' : 'none'; $('cnVoff').disabled = false;
+    if (!off) { $('cnWake').disabled = false; $('cnWake').textContent = '⏻ Encender la tele'; }
+    paintLan();
+  }
+  /* encender: una tele SAAD de la misma casa le "lanza" una app por la red y la despierta (sin puente y sin SmartThings) */
+  var PW = { on: 'Prendida', standby: 'En reposo', fuera: 'Sin respuesta' };
+  function paintLan() {
+    var l = st && st.lan, box = $('cnLan');
+    if (!l) { box.innerHTML = '<div class="cnEmpty">Todavía no se ha buscado. Toca “Buscar”.</div>'; return; }
+    box.innerHTML = l.list && l.list.length ? l.list.map(function (x) {
+      return '<div class="cnRow"><span class="ic">📺</span><span class="tx"><b>' + esc(x.name) + '</b><small>' + esc((PW[x.power] || x.power) + ' · ' + x.ip + (x.model ? ' · ' + x.model : '')) + '</small></span>' +
+        (x.power === 'on' ? '' : '<button class="cnLanB go" data-wip="' + esc(x.ip) + '">⏻ Encender</button>') + '</div>';
+    }).join('') + '<div class="cnEmpty">' + esc(st.name || 'Esta tele') + ' las prende por la red, aunque esté en reposo.</div>' : '<div class="cnEmpty">No encontré otras teles Samsung en esta red.</div>';
+  }
+  $('cnLan').onclick = function (e) {
+    var b = e.target.closest('[data-wip]'); if (!b) return;
+    if (!tx({ t: 'cmd', c: { t: 'wake', ip: b.dataset.wip } })) return toast('Sin conexión');
+    b.disabled = true; b.textContent = 'Prendiendo…';
+  };
+  $('cnLanScan').onclick = function () { if (tx({ t: 'cmd', c: { t: 'lanScan' } })) { $('cnLan').innerHTML = '<div class="cnEmpty">Buscando teles en la red… (unos 20 s)</div>'; } };
+  $('cnVoff').onclick = function () {
+    if (!tx({ t: 'cmd', c: { t: 'vpower', on: false } })) return toast('Sin conexión');
+    this.disabled = true; toast('Apagando…');
+  };
+  $('cnWake').onclick = function () {
+    var s = st && st.state || {};
+    if (st && st.online && s.k === 'voff') { if (!tx({ t: 'cmd', c: { t: 'vpower', on: true } })) return toast('Sin conexión'); this.disabled = true; this.textContent = 'Prendiendo…'; return; }
+    if (!tx({ t: 'wake' })) return toast('Sin conexión');
+    this.disabled = true; this.textContent = 'Prendiendo…';
+  };
+  function wakeReply(r) {
+    if (r.self) {
+      if (!r.ok) { $('cnWake').disabled = false; $('cnWake').textContent = '⏻ Encender la tele'; toast(r.how || 'No se pudo'); }
+      else if (r.via && r.via.length) toast('Se lo pedí a ' + r.via.join(', '));
+      return;
+    }
+    toast(r.ok ? 'Prendida ✓' : 'No respondió (' + (r.how || '') + ')');
+    setTimeout(function () { tx({ t: 'cmd', c: { t: 'lanGet' } }); }, 4500);
+  }
+  function showSnap(m) {
+    var img = $('cnImg'), msg = $('cnScrMsg'), tag = $('cnTag');
+    if (m.jpg) { img.src = m.jpg; img.style.display = 'block'; msg.style.display = 'none'; }
+    else { img.style.display = 'none'; msg.style.display = 'flex'; msg.innerHTML = '<b>' + esc(m.label || 'Sin imagen') + '</b>' + (m.hidden && /^En pantalla/.test(m.label || '') ? 'Netflix, YouTube y otras apps no dejan ver su imagen; aquí se ve lo que muestra SAAD TV.' : ''); }
+    tag.style.display = 'flex'; tag.className = 'tag' + (m.live && live ? ' live' : '');
+    tag.innerHTML = (m.live && live ? '<i></i>EN VIVO' : (m.old ? 'Última foto · ' : '') + hm(m.ts || Date.now()));
+    $('cnSnapT').textContent = m.ts ? ago(m.ts) : '';
+  }
+  function paintPop(m) {
+    var sum = m.sum || [], tot = sum.reduce(function (a, x) { return a + x.ms; }, 0) || 1;
+    $('cnSum').innerHTML = sum.length ? sum.slice(0, 6).map(function (x) {
+      return '<div class="cnBar"><i style="width:' + Math.max(3, Math.round(x.ms / tot * 100)) + '%"></i><span>' + (ICON[x.k] || '') + ' ' + esc(x.n) + '</span><b>' + dur(x.ms) + '</b></div>';
+    }).join('') : '<div class="cnEmpty">Todavía no hay registros de hoy</div>';
+    if (m.before) popItems = popItems.concat(m.items); else popItems = m.items || [];
+    var cur = st && st.state && st.online ? st.state : null, h = '', lastDay = '';
+    var rows = (cur && cur.n ? [{ s: cur.since, e: null, k: cur.k, n: cur.n, d: cur.d, now: true }] : []).concat(popItems);
+    rows.forEach(function (x) {
+      var dn = dayName(x.s); if (dn !== lastDay) { h += '<div class="cnDay">' + esc(dn) + '</div>'; lastDay = dn; }
+      h += '<div class="cnRow"><span class="ic">' + (ICON[x.k] || '•') + '</span><span class="tx"><b>' + esc(x.k === 'app' ? x.n : x.n) + '</b><small>' + esc(x.d || '') + '</small></span>' +
+        '<span class="du">' + hm(x.s) + (x.e ? '–' + hm(x.e) : x.now ? ' · ahora' : '') + '<br>' + (x.e ? dur(x.e - x.s) : x.now ? dur(Date.now() - x.s) : '') + '</span></div>';
+    });
+    $('cnPop').innerHTML = (h || '<div class="cnEmpty">Sin registros todavía</div>') + (m.more ? '<button class="cnMore" id="cnPopMore">Ver más</button>' : '');
+    var mb = $('cnPopMore'); if (mb) mb.onclick = function () { var l = popItems[popItems.length - 1]; if (l) tx({ t: 'popGet', limit: 100, before: l.s }); };
+  }
+  function paintLog(items) {
+    var box = $('cnLog'); box.style.display = 'block';
+    box.innerHTML = (items || []).map(function (x) { return '<div><b>' + new Date(x.ts).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</b> · ' + esc(x.m) + '</div>'; }).join('') || '<div>Sin eventos</div>';
+  }
+
+  /* botones */
+  $('cnSnap').onclick = function () { if (!tx({ t: 'snap' })) toast('Conectando…'); else toast('Pidiendo la imagen…'); };
+  function setLive(v) {
+    live = v; $('cnLive').classList.toggle('on', v); $('cnLive').textContent = v ? '■ Detener' : '● En vivo';
+    clearInterval(liveT);
+    if (v) { tx({ t: 'live', on: true }); liveT = setInterval(function () { tx({ t: 'live', on: true }); }, 30000); setTimeout(function () { if (live) setLive(false); }, 5 * 60000); }
+    else tx({ t: 'live', on: false });
+  }
+  $('cnLive').onclick = function () { setLive(!live); };
+  var CC = { saad: { t: 'saad' }, fogata: { t: 'ss', m: 'fogata' }, arte: { t: 'ss', m: 'arte' }, fotos: { t: 'ss', m: 'fotos' }, sleep: { t: 'sleep', m: 60 } };
+  $('cnPad').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (navigator.vibrate) navigator.vibrate(10);
+    var c = b.dataset.ck ? { t: 'key', k: b.dataset.ck } : CC[b.dataset.cc];
+    if (!c || !tx({ t: 'cmd', c: c })) return toast('La tele no está conectada');
+    if (b.dataset.cc === 'sleep') toast('☾ Se apaga en 60 min');
+    if (!live) setTimeout(function () { tx({ t: 'snap' }); }, 1800);
+  };
+  $('cnUpd').onclick = function () { if (tx({ t: 'update', now: true })) toast('Buscando la versión más nueva…'); };
+  $('cnLogMore').onclick = function () { logOn = !logOn; this.textContent = logOn ? 'Ocultar' : 'Ver'; if (logOn) tx({ t: 'logGet' }); else $('cnLog').style.display = 'none'; };
+  $('cnCsv').onclick = function (e) {
+    e.preventDefault();
+    fetch(URL0 + '/v1/view/pop?d=' + dev, { headers: { 'x-saad-key': key } }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'proof-of-play-' + dev + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function () { toast('No se pudo descargar'); });
+  };
+
+  /* tocar / deslizar sobre la imagen de la pantalla */
+  (function () {
+    var scr = $('cnScr'), p0 = null;
+    scr.addEventListener('pointerdown', function (e) { var r = scr.getBoundingClientRect(); p0 = { x: e.clientX, y: e.clientY, t: Date.now(), r: r }; });
+    scr.addEventListener('pointerup', function (e) {
+      if (!p0) return; var r = p0.r, dx = e.clientX - p0.x, dy = e.clientY - p0.y; var s0 = p0; p0 = null;
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+        var x = (s0.x - r.left) / r.width, y = (s0.y - r.top) / r.height;
+        var d = document.createElement('i'); d.className = 'dot'; d.style.left = (x * 100) + '%'; d.style.top = (y * 100) + '%'; scr.appendChild(d); setTimeout(function () { d.remove(); }, 700);
+        if (navigator.vibrate) navigator.vibrate(10);
+        if (!tx({ t: 'cmd', c: { t: 'tap', x: +x.toFixed(4), y: +y.toFixed(4) } })) toast('La tele no está conectada');
+      } else if (!tx({ t: 'cmd', c: { t: 'swipe', dx: +(dx / r.width).toFixed(3), dy: +(dy / r.height).toFixed(3) } })) toast('La tele no está conectada');
+    });
+    scr.addEventListener('pointercancel', function () { p0 = null; });
+  })();
+  /* página web y modo kiosko */
+  var webSt = null;
+  function paintWeb(w) {
+    webSt = w; $('cnWebOn').style.display = w ? 'block' : 'none';
+    $('cnKiosk').classList.toggle('on', !!(w && w.kiosk));
+    if (w) $('cnWebNow').innerHTML = 'En la tele: <b>' + esc(w.title || w.u) + '</b>' + (w.kiosk ? ' · kiosko' : '');
+  }
+  function webCmd(c) { if (!tx({ t: 'cmd', c: c })) toast('La tele no está conectada'); }
+  $('cnOpen').onclick = function () { var u = $('cnUrl').value.trim(); if (!u) return toast('Escribe una dirección'); webCmd({ t: 'web', u: u, kiosk: $('cnKiosk').classList.contains('on') }); $('cnUrl').blur(); toast('Abriendo en la tele…'); };
+  $('cnUrl').onkeydown = function (e) { if (e.key === 'Enter') $('cnOpen').onclick(); };
+  $('cnKiosk').onclick = function () { var on = !this.classList.contains('on'); this.classList.toggle('on', on); if (webSt) webCmd({ t: 'web', kiosk: on }); };
+  $('cnWBack').onclick = function () { webCmd({ t: 'web', back: true }); };
+  $('cnWReload').onclick = function () { webCmd({ t: 'web', reload: true }); };
+  $('cnWClose').onclick = function () { webCmd({ t: 'web', close: true }); };
+  $('cnWSend').onclick = function () { webCmd({ t: 'webText', s: $('cnWText').value, enter: true }); $('cnWText').value = ''; $('cnWText').blur(); };
+  $('cnWText').onkeydown = function (e) { if (e.key === 'Enter') $('cnWSend').onclick(); };
+  ICON.web = '🌐';
+
+  /* solo conecta mientras la pestaña CONNECT está abierta y el cel la está viendo */
+  function setActive(v) {
+    if (v === active) return; active = v;
+    if (v) { if (key) loadDevs(); else setTimeout(function () { active = false; setActive(true); }, 300); }
+    else { if (live) setLive(false); close(); }
+  }
+  document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { setActive(b.dataset.v === 'con' && !document.hidden); }); });
+  document.addEventListener('visibilitychange', function () { var onTab = document.querySelector('.seg button[data-v=con].on'); setActive(!!onTab && !document.hidden); });
+  setInterval(function () { if (active && st) paint(); }, 30000);
+})();
+</script>
+</body>
+</html>
